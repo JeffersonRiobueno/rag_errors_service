@@ -1,15 +1,18 @@
 import os
 import uuid
+from dotenv import load_dotenv
 from typing import Optional, List
 from datetime import datetime
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from langchain.embeddings.openai import OpenAIEmbeddings
-from langchain.docstore.document import Document
-from langchain.vectorstores import Qdrant
+from langchain_openai import OpenAIEmbeddings
+from langchain_core.documents import Document   
+from langchain_qdrant import Qdrant
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
+
+load_dotenv()
 
 # ------------- Config -------------
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
