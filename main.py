@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from langchain_openai import OpenAIEmbeddings
 from langchain_core.documents import Document   
-from langchain_qdrant import Qdrant
+from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 
@@ -70,17 +70,14 @@ _dummy_vec = embeddings.embed_query("test")
 VECTOR_SIZE = len(_dummy_vec)
 
 # Create collection if not exists
-try:
-    qdrant_client.get_collection(QDRANT_COLLECTION)
-except Exception:
-    # create collection
-    qdrant_client.recreate_collection(
+if not qdrant_client.collection_exists(QDRANT_COLLECTION):
+    qdrant_client.create_collection(
         collection_name=QDRANT_COLLECTION,
         vectors_config=qmodels.VectorParams(size=VECTOR_SIZE, distance=qmodels.Distance.COSINE),
     )
 
 # Wrap with LangChain Qdrant vectorstore for convenience
-vectorstore = Qdrant(client=qdrant_client, collection_name=QDRANT_COLLECTION, embeddings=embeddings)
+vectorstore = QdrantVectorStore(client=qdrant_client, collection_name=QDRANT_COLLECTION, embedding=embeddings)
 
 # ------------- Helpers -------------
 def build_text_for_embedding(title: str, solution: str, application: str, endpoint: Optional[str], notes: Optional[str]) -> str:
@@ -181,4 +178,4 @@ def health():
 # ------------- Run (if executed directly) -------------
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("rag_errors_service:app", host="0.0.0.0", port=8000, reload=False)
+    uvicorn.run("main:app", host="0.0.0.0", port=8001, reload=False)
