@@ -1,0 +1,19 @@
+# API framework
+fastapi==0.115.2
+uvicorn==0.31.1
+
+# LangChain core + OpenAI embeddings + Qdrant vector store
+langchain==0.3.4
+langchain-openai==0.2.3
+langchain-qdrant==0.1.1
+
+# Qdrant client
+qdrant-client==1.12.0
+
+# Utilidades
+pydantic==2.9.2
+python-dotenv==1.0.1
+
+# Otros (opcional, pero útiles)
+tqdm==4.66.5
+requests==2.32.3
